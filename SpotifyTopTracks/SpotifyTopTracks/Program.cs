@@ -1,85 +1,196 @@
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Net.Http.Headers;
+using System.Security.Claims;
 using System.Text.Json;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OAuth;
+using Microsoft.AspNetCore.DataProtection;
+using SpotifyTopTracks;
 
-namespace SpotifyTopTracks
+var builder = WebApplication.CreateBuilder(args);
+
+var spotifyClientId = builder.Configuration["Spotify:ClientId"];
+var spotifyClientSecret = builder.Configuration["Spotify:ClientSecret"];
+
+builder.Services.AddHttpClient("SpotifyApi", client =>
 {
-    class Program
-    {
-        // Token obtained from Spotify Developer Dashboard for testing purposes
-        private const string token = "TOKEN_ID";
+    client.BaseAddress = new Uri("https://api.spotify.com/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 
-        static async Task<int> Main(string[] args)
-        {
-            using var client = new HttpClient
-            {
-                BaseAddress = new Uri("https://api.spotify.com/")
-            };
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+builder.Services.AddHttpClient("SpotifyAccounts", client =>
+{
+    client.BaseAddress = new Uri("https://accounts.spotify.com/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 
-            try
-            {
-                var topTracks = await GetTopTracksAsync(client);
-                if (topTracks.Count == 0)
-                {
-                    Console.WriteLine("Нет треков или пустой ответ.");
-                    return 0;
-                }
+builder.Services.AddScoped<SpotifyApiClient>();
 
-                foreach (var t in topTracks)
-                {
-                    var artists = string.Join(", ", t.Artists.ConvertAll(a => a.Name));
-                    Console.WriteLine($"{t.Name} by {artists}");
-                }
-
-                return 0;
-            }
-            catch (HttpRequestException e)
-            {
-                Console.WriteLine($"HTTP error: {e.Message}");
-                return 1;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine($"Error: {e.Message}");
-                return 2;
-            }
-        }
-
-        private static async Task<List<Track>> GetTopTracksAsync(HttpClient client)
-        {
-            var resp = await client.GetAsync("v1/me/top/tracks?time_range=long_term&limit=5");
-            if (!resp.IsSuccessStatusCode)
-            {
-                var content = await resp.Content.ReadAsStringAsync();
-                Console.WriteLine($"Spotify API returned {(int)resp.StatusCode} {resp.ReasonPhrase}: {content}");
-                return new List<Track>();
-            }
-
-            var json = await resp.Content.ReadAsStringAsync();
-
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var root = JsonSerializer.Deserialize<TopTracksResponse>(json, options);
-            return root?.Items ?? new List<Track>();
-        }
-    }
-
-    public class TopTracksResponse
-    {
-        public List<Track> Items { get; set; }
-    }
-
-    public class Track
-    {
-        public string Name { get; set; }
-        public List<Artist> Artists { get; set; }
-    }
-
-    public class Artist
-    {
-        public string Name { get; set; }
-    }
+var keyPath = builder.Configuration["DataProtection:KeyPath"];
+var dataProtection = builder.Services.AddDataProtection();
+if (!string.IsNullOrWhiteSpace(keyPath))
+{
+    Directory.CreateDirectory(keyPath);
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keyPath));
 }
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = "Spotify";
+        options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    })
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "SpotifyInsights.Session";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
+    })
+    .AddOAuth("Spotify", options =>
+    {
+        options.ClientId = spotifyClientId ?? string.Empty;
+        options.ClientSecret = spotifyClientSecret ?? string.Empty;
+        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.CallbackPath = "/signin-spotify";
+        options.AuthorizationEndpoint = "https://accounts.spotify.com/authorize";
+        options.TokenEndpoint = "https://accounts.spotify.com/api/token";
+        options.UserInformationEndpoint = "https://api.spotify.com/v1/me";
+        options.Scope.Clear();
+        options.Scope.Add("user-top-read");
+        options.Scope.Add("user-read-private");
+        options.SaveTokens = true;
+        options.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "id");
+        options.ClaimActions.MapJsonKey(ClaimTypes.Name, "display_name");
+        options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+        options.CorrelationCookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+
+        options.Events.OnCreatingTicket = async context =>
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                context.Options.UserInformationEndpoint);
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", context.AccessToken);
+
+            using var response = await context.Backchannel.SendAsync(
+                request,
+                context.HttpContext.RequestAborted);
+            response.EnsureSuccessStatusCode();
+
+            await using var stream = await response.Content.ReadAsStreamAsync(
+                context.HttpContext.RequestAborted);
+            using var profile = await JsonDocument.ParseAsync(
+                stream,
+                cancellationToken: context.HttpContext.RequestAborted);
+
+            context.RunClaimActions(profile.RootElement);
+        };
+
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.HandleResponse();
+            context.Response.Redirect("/?authError=1");
+            return Task.CompletedTask;
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+app.MapGet("/auth/login", () =>
+{
+    if (string.IsNullOrWhiteSpace(spotifyClientId)
+        || string.IsNullOrWhiteSpace(spotifyClientSecret))
+    {
+        return Results.Problem(
+            title: "Spotify is not configured",
+            detail: "Set Spotify:ClientId and Spotify:ClientSecret before signing in.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
+    return Results.Challenge(
+        new AuthenticationProperties { RedirectUri = "/" },
+        new[] { "Spotify" });
+});
+
+app.MapPost("/auth/logout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.NoContent();
+}).RequireAuthorization();
+
+app.MapGet("/api/account", (ClaimsPrincipal user) =>
+{
+    var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var displayName = user.Identity?.Name;
+
+    return Results.Ok(new
+    {
+        userId,
+        displayName = string.IsNullOrWhiteSpace(displayName) ? "Spotify listener" : displayName
+    });
+}).RequireAuthorization();
+
+app.MapGet(
+    "/api/top-tracks",
+    async (
+        string? timeRange,
+        HttpContext context,
+        SpotifyApiClient spotify,
+        CancellationToken cancellationToken) =>
+    {
+        var selectedRange = timeRange switch
+        {
+            "short_term" => "short_term",
+            "long_term" => "long_term",
+            _ => "medium_term"
+        };
+
+        try
+        {
+            var result = await spotify.GetTopTracksAsync(
+                context,
+                selectedRange,
+                cancellationToken);
+            return Results.Ok(result);
+        }
+        catch (SpotifyReauthorizationRequiredException)
+        {
+            await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.Unauthorized();
+        }
+        catch (SpotifyApiException)
+        {
+            return Results.Problem(
+                title: "Spotify could not load your listening data",
+                detail: "Please try again in a moment.",
+                statusCode: StatusCodes.Status502BadGateway);
+        }
+        catch (HttpRequestException)
+        {
+            return Results.Problem(
+                title: "Spotify is temporarily unavailable",
+                detail: "Please try again in a moment.",
+                statusCode: StatusCodes.Status502BadGateway);
+        }
+    })
+    .RequireAuthorization();
+
+app.MapFallbackToFile("index.html");
+
+app.Run();

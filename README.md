@@ -1,0 +1,74 @@
+# Reverb
+
+A small Spotify listening dashboard built with ASP.NET Core. Sign in with Spotify and view your top tracks across three time ranges.
+
+## What works in this first version
+
+- Spotify sign-in with the Authorization Code flow
+- A protected, HTTP-only app session
+- Top tracks for the last 4 weeks, last 6 months, or all time
+- Access-token refresh when Spotify tokens expire
+- Responsive web dashboard
+- Docker build and local Compose setup
+- Health endpoint at /health
+
+The app requests read-only access to the user's profile and top tracks. It fetches tracks when the dashboard is opened and does not store listening history in a database yet.
+
+## Requirements
+
+- .NET 10 SDK for local development
+- A Spotify Developer Dashboard app
+- A Spotify account that can authorize the development app
+
+Spotify's current Development Mode has limits, including a maximum of five authorized users and a Premium-account requirement. That makes this version suitable for learning and a small demo. A public SaaS needs the applicable Spotify access approval and a production token store.
+
+## Spotify setup
+
+1. Create an app in the Spotify Developer Dashboard.
+2. Add this exact redirect URI to the app:
+
+       http://127.0.0.1:5080/signin-spotify
+
+3. Request only these scopes:
+
+       user-top-read user-read-private
+
+### Run locally
+
+From the repository root, store credentials with .NET User Secrets:
+
+    dotnet user-secrets set "Spotify:ClientId" "YOUR_CLIENT_ID" --project SpotifyTopTracks/SpotifyTopTracks/SpotifyTopTracks.csproj
+    dotnet user-secrets set "Spotify:ClientSecret" "YOUR_CLIENT_SECRET" --project SpotifyTopTracks/SpotifyTopTracks/SpotifyTopTracks.csproj
+    dotnet run --project SpotifyTopTracks/SpotifyTopTracks/SpotifyTopTracks.csproj
+
+Open:
+
+    http://127.0.0.1:5080
+
+### Run with Docker Compose
+
+Copy .env.example to .env and enter the Spotify client ID and secret. Then run:
+
+    docker compose up --build
+
+Open:
+
+    http://127.0.0.1:5080
+
+Compose stores ASP.NET Core Data Protection keys in a named volume so an app restart does not invalidate existing sign-in cookies.
+
+## Configuration
+
+| Setting | Purpose |
+| --- | --- |
+| Spotify:ClientId | Spotify Developer Dashboard client ID |
+| Spotify:ClientSecret | Spotify Developer Dashboard client secret |
+| DataProtection:KeyPath | Optional directory for persistent cookie-encryption keys |
+
+For local work, use .NET User Secrets. For deployment, provide the settings as environment variables and serve the app over HTTPS. Never commit a real client secret.
+
+## Current limits
+
+This is the first SaaS-shaped slice: one web app, Spotify sign-in, and a personal dashboard. It does not have a database, background sync, billing, or a public multi-user deployment configuration yet. Those can be added after this flow is running reliably.
+
+Spotify users can revoke access at any time from their account settings. Signing out clears the app session.

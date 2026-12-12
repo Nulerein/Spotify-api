@@ -1,0 +1,19 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      DataProtection__KeyPath: /home/app/.aspnet/DataProtection-Keys
+    ports:
+      - "127.0.0.1:5080:8080"
+    volumes:
+      - data_protection_keys:/home/app/.aspnet/DataProtection-Keys
+    restart: unless-stopped
+
+volumes:
+  data_protection_keys:
