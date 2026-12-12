@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="A personal snapshot of your most-played music on Spotify.">
+  <title>Reverb — your listening, in focus</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <div class="page-glow page-glow-top"></div>
+  <div class="page-glow page-glow-bottom"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Reverb home">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span>reverb</span>
+    </a>
+    <div class="topbar-right">
+      <span class="topbar-caption">YOUR LISTENING, IN FOCUS</span>
+      <button class="text-button hidden" id="logout-button" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing" id="landing-view">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> A clearer view of your listening</div>
+        <h1>Your music has<br><span>a story.</span></h1>
+        <p class="hero-description">
+          See the artists and tracks you return to most. A calm, personal dashboard for your Spotify listening.
+        </p>
+        <a class="spotify-button" id="login-button" href="/auth/login">
+          <span class="spotify-symbol" aria-hidden="true">◉</span>
+          Continue with Spotify
+          <span class="button-arrow" aria-hidden="true">↗</span>
+        </a>
+        <p class="privacy-note">Read-only access. Your listening data stays yours.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-disc">
+          <div class="disc-center"></div>
+        </div>
+        <div class="art-note note-one">♪</div>
+        <div class="art-note note-two">♫</div>
+        <div class="art-caption"><span>LISTEN</span><span>·</span><span>REFLECT</span></div>
+      </div>
+
+      <div class="feature-row">
+        <article class="feature-card">
+          <span class="feature-index">01</span>
+          <div>
+            <h2>Your top tracks</h2>
+            <p>Pick a time range and see the songs at the top of your rotation.</p>
+          </div>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">02</span>
+          <div>
+            <h2>One private space</h2>
+            <p>Connect your Spotify account to open your own listening dashboard.</p>
+          </div>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">03</span>
+          <div>
+            <h2>Made to explore</h2>
+            <p>Jump from a track straight to Spotify whenever you want to listen.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="dashboard hidden" id="dashboard-view">
+      <div class="dashboard-heading">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span> Your personal listening space</div>
+          <h1>Good to have<br><span>you here.</span></h1>
+          <p class="hero-description" id="welcome-copy">Your most-played tracks, gathered in one place.</p>
+        </div>
+        <div class="dashboard-stamp"><span>REVERB</span><strong>01</strong><small>LISTENING PROFILE</small></div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">THE ROTATION</p>
+          <h2>Your top tracks</h2>
+        </div>
+        <div class="range-tabs" role="tablist" aria-label="Listening time range">
+          <button class="range-tab" type="button" data-range="short_term" role="tab">4 weeks</button>
+          <button class="range-tab active" type="button" data-range="medium_term" role="tab">6 months</button>
+          <button class="range-tab" type="button" data-range="long_term" role="tab">All time</button>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="range-label">LAST 6 MONTHS</span>
+        <span id="track-count">— TRACKS</span>
+      </div>
+      <div class="track-list" id="track-list" aria-live="polite"></div>
+      <div class="loading-state hidden" id="loading-state">
+        <span class="loader"></span>
+        <span>Listening closely…</span>
+      </div>
+      <div class="empty-state hidden" id="empty-state">
+        <span class="empty-note">♪</span>
+        <h3>No tracks to show yet</h3>
+        <p>Try another time range or come back after listening to more music.</p>
+      </div>
+      <div class="error-state hidden" id="error-state" role="alert">
+        <p id="error-message">We couldn't load your tracks.</p>
+        <button class="text-button" id="retry-button" type="button">Try again</button>
+      </div>
+      <footer class="dashboard-footer">
+        <span>Showing your Spotify top items</span>
+        <span>REVERB <span class="footer-dot">·</span> PERSONAL LISTENING</span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+</body>
+</html>
