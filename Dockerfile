@@ -18,4 +18,4 @@ USER 1654
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "SpotifyInsights.dll"]
+ENTRYPOINT ["dotnet", "Rhythmory.dll"]

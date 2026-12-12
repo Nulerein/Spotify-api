@@ -2,9 +2,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpotifyTopTracks", "SpotifyTopTracks", "{98ADB7D9-491A-8829-03BA-6EBA71B4A634}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Rhythmory", "Rhythmory", "{98ADB7D9-491A-8829-03BA-6EBA71B4A634}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpotifyTopTracks", "SpotifyTopTracks\SpotifyTopTracks\SpotifyTopTracks.csproj", "{C432ECEE-C8FF-1B30-2174-65210A9A1874}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Rhythmory", "SpotifyTopTracks\SpotifyTopTracks\SpotifyTopTracks.csproj", "{C432ECEE-C8FF-1B30-2174-65210A9A1874}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

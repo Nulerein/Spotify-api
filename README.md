@@ -1,4 +1,4 @@
-# Reverb
+# Rhythmory
 
 A small Spotify listening dashboard built with ASP.NET Core. Sign in with Spotify and view your top tracks across three time ranges.
 
@@ -7,7 +7,7 @@ A small Spotify listening dashboard built with ASP.NET Core. Sign in with Spotif
 ```mermaid
 flowchart LR
     Browser["Browser"]
-    subgraph App["Reverb web app · ASP.NET Core 10"]
+    subgraph App["Rhythmory web app · ASP.NET Core 10"]
         Static["Static dashboard"]
         Api["Minimal API"]
         OAuth["Spotify OAuth and cookie session"]

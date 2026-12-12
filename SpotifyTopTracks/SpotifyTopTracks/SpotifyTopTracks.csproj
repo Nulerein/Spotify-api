@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>Nulerein.SpotifyInsights.Development</UserSecretsId>
-    <AssemblyName>SpotifyInsights</AssemblyName>
+    <UserSecretsId>Nulerein.Rhythmory.Development</UserSecretsId>
+    <AssemblyName>Rhythmory</AssemblyName>
   </PropertyGroup>
 </Project>

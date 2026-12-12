@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace SpotifyTopTracks;
+namespace Rhythmory;
 
 public sealed class SpotifyApiClient(
     IHttpClientFactory httpClientFactory,
