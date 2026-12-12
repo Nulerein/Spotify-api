@@ -57,7 +57,7 @@ The app requests read-only access to the user's profile and top tracks. It fetch
 - A Spotify Developer Dashboard app
 - A Spotify account that can authorize the development app
 
-Spotify's current Development Mode has limits, including a maximum of five authorized users and a Premium-account requirement. That makes this version suitable for learning and a small demo. A public SaaS needs the applicable Spotify access approval and a production token store.
+Spotify's Personal access is limited to the app owner plus five added users, and the app owner needs Premium. Public integrations for end users require Business access, which requires a registered business, verification, and Spotify approval. This project remains a learning demo until its exact data use and intended audience have been confirmed against Spotify's policy and access tier. See the [Spotify access tier docs](https://developer.spotify.com/business/documentation/web-api/concepts/access-tiers).
 
 ## Spotify setup
 
