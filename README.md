@@ -2,6 +2,43 @@
 
 A small Spotify listening dashboard built with ASP.NET Core. Sign in with Spotify and view your top tracks across three time ranges.
 
+## System Architecture Diagram
+
+```mermaid
+flowchart LR
+    Browser["Browser"]
+    subgraph App["Reverb web app · ASP.NET Core 10"]
+        Static["Static dashboard"]
+        Api["Minimal API"]
+        OAuth["Spotify OAuth and cookie session"]
+        Client["SpotifyApiClient"]
+        Protection["Data Protection"]
+    end
+    subgraph Spotify["Spotify platform"]
+        Accounts["Spotify Accounts"]
+        WebApi["Spotify Web API"]
+    end
+    subgraph Runtime["Docker Compose"]
+        WebContainer["Web container"]
+        KeyVolume["Persistent key volume"]
+    end
+
+    Browser -->|GET /| Static
+    Browser -->|fetch account and top tracks| Api
+    Browser -->|/auth/login| OAuth
+    OAuth -->|authorization code flow| Accounts
+    Accounts -->|/signin-spotify callback and tokens| OAuth
+    OAuth -->|GET /v1/me| WebApi
+    OAuth -->|encrypted HTTP-only cookie| Browser
+    Api -->|user access token| Client
+    Client -->|Bearer token, top tracks| WebApi
+    Client -->|refresh token exchange| Accounts
+    WebContainer --> App
+    WebContainer --> KeyVolume
+    KeyVolume --> Protection
+```
+
+Tracks are fetched from Spotify when the dashboard requests them. This version has no application database or background sync worker yet.
 ## What works in this first version
 
 - Spotify sign-in with the Authorization Code flow
