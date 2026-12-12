@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="How the Rhythmory development build handles Spotify account and listening data.">
+  <title>Rhythmory — data handling</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <div class="page-glow page-glow-top"></div>
+  <div class="page-glow page-glow-bottom"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Rhythmory home">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span>rhythmory</span>
+    </a>
+    <div class="topbar-right">
+      <a class="text-button" href="/">Back to Rhythmory</a>
+    </div>
+  </header>
+
+  <main class="policy-page">
+    <div class="eyebrow"><span class="live-dot"></span> DATA HANDLING</div>
+    <h1>Your data, <span>clearly.</span></h1>
+    <p class="policy-intro">
+      This notice describes the current development build of Rhythmory. Rhythmory is an independent project and is not affiliated with Spotify.
+    </p>
+
+    <div class="policy-content">
+      <section class="policy-card">
+        <h2>What the app reads</h2>
+        <p>After you authorize Rhythmory, it requests your Spotify profile ID and display name for your account greeting, plus the Spotify top tracks you choose to view. The app asks for read-only access and does not request playback control.</p>
+      </section>
+
+      <section class="policy-card">
+        <h2>How the app handles it</h2>
+        <p>Track data is fetched from Spotify when you open the dashboard or change its time range. This build has no application database or background sync and does not intentionally retain top-track responses. App API responses use <code>Cache-Control: no-store</code>.</p>
+      </section>
+
+      <section class="policy-card">
+        <h2>Sign-in and tokens</h2>
+        <p>The sign-in cookie contains the account claims and OAuth tokens needed for the session. ASP.NET Core Data Protection encrypts the cookie; it is marked HTTP-only, and its configured expiration is seven days with sliding renewal. The cookie is stored in your browser. The Docker volume stores cookie-encryption keys.</p>
+      </section>
+
+      <section class="policy-card">
+        <h2>Your controls</h2>
+        <ul>
+          <li>Choose <strong>Sign out</strong> in the dashboard to clear the local Rhythmory session cookie.</li>
+          <li>Signing out does not revoke Spotify's authorization. To revoke it, visit <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">Spotify's Apps page</a> and remove Rhythmory.</li>
+        </ul>
+      </section>
+
+      <section class="policy-card">
+        <h2>Where data goes</h2>
+        <p>Rhythmory's server sends authorized requests to Spotify Accounts and the Spotify Web API, then returns the requested profile or track data to your browser. If you use a self-hosted copy, its operator controls the server, hosting provider, and server logs.</p>
+      </section>
+
+      <section class="policy-card">
+        <h2>Before public launch</h2>
+        <p>This development notice is not a complete public-service privacy policy. The operator must add their identity and contact details, hosting and other service providers, and any additional data retention details before inviting public users.</p>
+      </section>
+    </div>
+
+    <p class="policy-status">Spotify track information is supplied by Spotify and links back to the Spotify service. The current build only displays the top-tracks response returned by Spotify; it does not save historical snapshots.</p>
+  </main>
+
+  <footer class="site-footer">
+    <span>Rhythmory is an independent project. Spotify is a trademark of Spotify AB.</span>
+    <a href="/">Return to dashboard</a>
+  </footer>
+</body>
+</html>
