@@ -49,7 +49,7 @@ Tracks are fetched from Spotify when the dashboard requests them. This version h
 - Docker build and local Compose setup
 - Health endpoint at /health
 
-The app requests read-only access to the user's profile and top tracks. It fetches tracks when the dashboard is opened and does not store listening history in a database. Responses from the app API are marked `Cache-Control: no-store`. The current data-handling notice is available at [Data handling](/SpotifyTopTracks/SpotifyTopTracks/wwwroot/privacy.html).
+The app requests read-only access to the user's profile and top tracks. It fetches tracks when the dashboard is opened and does not store listening history in a database. Responses from the app API are marked `Cache-Control: no-store`. The current data-handling notice is available at [Data handling](SpotifyTopTracks/SpotifyTopTracks/wwwroot/privacy.html).
 
 ## Requirements
 
@@ -106,13 +106,13 @@ For local work, use .NET User Secrets. For deployment, provide the settings as e
 
 ## Spotify policy checkpoint
 
-Spotify announced updated Developer Terms and Policy that apply to existing developers from January 7, 2027. The updated policy restricts analyzing Spotify data to create new or derived listening metrics. For now, this roadmap leaves out saved top-track snapshots, rank-change charts, and background collection. Before building those features or sharing Rhythmory as a public service, confirm that the product and its use of Spotify data are allowed for the intended access tier.
+Spotify announced updated Developer Terms and Policy that apply to existing developers from January 7, 2027. The updated policy says not to analyze Spotify Content or the Spotify Service, including to create derived listening metrics, benchmarking, or user metrics. For now, this roadmap leaves out saved top-track snapshots, rank-change charts, and background collection. Confirm that Rhythmory's use case is allowed before building analytics or making the app available to other users.
 
 - [Spotify's announcement and effective date](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers)
 - [Spotify Developer Policy](https://developer.spotify.com/policy)
 
 ## Current limits
 
-This is the first SaaS-shaped slice: one web app, Spotify sign-in, and a personal dashboard. It does not have a database, background sync, billing, or a public multi-user deployment configuration yet. Those can be added after this flow is running reliably.
+This is the first SaaS-shaped slice: one web app, Spotify sign-in, a personal dashboard, and a local-session disconnect flow. It has no application database, background sync, billing, or public multi-user deployment configuration. Historical snapshots and derived listening metrics are out of the roadmap until Spotify's rules clearly allow this use case.
 
 Spotify users can revoke access at any time from their account settings. Signing out clears the app session.

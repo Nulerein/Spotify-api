@@ -1,6 +1,6 @@
 const landingView = document.querySelector("#landing-view");
 const dashboardView = document.querySelector("#dashboard-view");
-const logoutButton = document.querySelector("#logout-button");
+const disconnectButton = document.querySelector("#disconnect-button");
 const welcomeCopy = document.querySelector("#welcome-copy");
 const trackList = document.querySelector("#track-list");
 const loadingState = document.querySelector("#loading-state");
@@ -31,13 +31,13 @@ function showToast(message) {
 function showLanding() {
   landingView.classList.remove("hidden");
   dashboardView.classList.add("hidden");
-  logoutButton.classList.add("hidden");
+  disconnectButton.classList.add("hidden");
 }
 
 function showDashboard(account) {
   landingView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
-  logoutButton.classList.remove("hidden");
+  disconnectButton.classList.remove("hidden");
   welcomeCopy.textContent = account.displayName
     ? `Welcome back, ${account.displayName}. Your most-played tracks, gathered in one place.`
     : "Your most-played tracks, gathered in one place.";
@@ -164,13 +164,18 @@ rangeButtons.forEach(button => {
 });
 
 document.querySelector("#retry-button").addEventListener("click", () => loadTracks());
-logoutButton.addEventListener("click", async () => {
-  logoutButton.disabled = true;
+disconnectButton.addEventListener("click", async () => {
+  disconnectButton.disabled = true;
   try {
-    await fetch("/auth/logout", { method: "POST" });
-    window.location.assign("/");
-  } finally {
-    logoutButton.disabled = false;
+    const response = await fetch("/auth/logout", { method: "POST" });
+    if (!response.ok) {
+      throw new Error("We couldn't clear your Rhythmory session.");
+    }
+
+    window.location.assign("https://www.spotify.com/account/apps/");
+  } catch (error) {
+    disconnectButton.disabled = false;
+    showToast(error.message || "We couldn't clear your Rhythmory session.");
   }
 });
 
